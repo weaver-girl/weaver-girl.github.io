@@ -157,11 +157,12 @@ export function CasesPage() {
             <li>三个插件都只依赖 <code className="inline">weaver-girl-api</code>；换场景，就是换一个插件。</li>
           </ul>
           <p className="case-more">
-            这三页只演示方法拦截。仓库里还有四个同样可运行的脚本，覆盖不看返回值的其它织入位置：
+            这三页只演示方法拦截。仓库里还有四个脚本，覆盖不看返回值的其它织入位置：
             字段读写与异常捕获（<code className="inline">run-field-catch-demo.sh</code>）、
             给别人的类加接口（<code className="inline">run-introduction-demo.sh</code>）、
             调用点记录与污点分析（<code className="inline">run-taint-demo.sh</code>）、
             日志与 trace 关联（<code className="inline">run-log-correlation-demo.sh</code>）。
+            taint 脚本依赖 taint 运行时 jar 在 plugins/ 里，用发行包自带的那份 plugins/ 跑最稳。
           </p>
         </Reveal>
       </div>

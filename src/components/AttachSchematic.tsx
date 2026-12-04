@@ -12,7 +12,7 @@ export function AttachSchematic() {
           <span className="attach-file">weaver-girl-agent.jar</span>
           <span className="attach-folder">
             plugins/
-            <small>126 jars</small>
+            <small>140 jars</small>
           </span>
         </div>
         <p>两者必须放在同一层。</p>

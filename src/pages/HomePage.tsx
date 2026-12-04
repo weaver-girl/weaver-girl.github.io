@@ -355,10 +355,10 @@ export function HomePage() {
           <p className="eyebrow">
             <span>07</span> 覆盖
           </p>
-          <h2>126 块现成能力，常见系统都覆盖。</h2>
+          <h2>126 块现成能力，常见系统大多覆盖。</h2>
           <p className="section-lede">
-            数据库、缓存、消息队列、Web 框架、HTTP 客户端——系统里用什么，插件就拦什么。
-            没用到的根本不加载，也就不占资源。
+            数据库、缓存、消息队列、Web 框架、HTTP 客户端——常见的 Java 组件大多有现成插件。
+            目标库不在场的插件保持 inactive，不织入；覆盖面仍有 best-effort 的部分，细节在插件页说明。
           </p>
         </Reveal>
         <div className="coverage-table">

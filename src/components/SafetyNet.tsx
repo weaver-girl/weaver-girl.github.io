@@ -1,9 +1,16 @@
 const RUNTIME = [
   {
-    trigger: "插件抛异常",
-    outcome: "原方法照常返回",
+    trigger: "插件初始化抛异常",
+    outcome: "只跳过该插件",
     tag: "FAIL-OPEN",
-    note: "兄弟类继续处理，进程不退出",
+    note: "JVM 照常运行，其它插件不受影响",
+    tone: "clay",
+  },
+  {
+    trigger: "单个类织入失败",
+    outcome: "该类保持原样",
+    tag: "FAIL-OPEN",
+    note: "其余类照常织入，失败记入诊断日志",
     tone: "clay",
   },
   {
@@ -46,7 +53,7 @@ export function SafetyNet() {
     <div
       className="safety-net"
       role="img"
-      aria-label="插件出错时：失败开放保留原方法、持续出错由熔断器跳过、压力大时降低采样、换配置或 jar 不用重启。设计上还有类加载隔离、唯一公开契约与自动化验证。"
+      aria-label="插件出错时：失败开放让失败的插件或类被跳过而不拖垮 JVM、持续出错由熔断器跳过、压力大时降低采样、换配置或 jar 不用重启。设计上还有类加载隔离、唯一公开契约与自动化验证。"
     >
       <div className="sn-runtime">
         <header className="sn-head">

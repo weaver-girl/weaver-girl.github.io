@@ -14,7 +14,7 @@ export const features: Feature[] = [
   {
     title: "126 个内置插件",
     description:
-      "Servlet、Spring、JDBC、MyBatis、Redis、Kafka、RocketMQ、gRPC、Dubbo、Feign、Netty、Tomcat 等开箱即用。每个能力一个 jar，目标库不在场就不会加载。",
+      "Servlet、Spring、JDBC、MyBatis、Redis、Kafka、RocketMQ、gRPC、Dubbo、Feign、Netty、Tomcat 等常见组件都有对应插件。每个能力一个 jar，目标库不在场就直接不启用。覆盖面上，只有 servlet 和 springmvc 有端到端 CI 断言，其余是 best-effort：框架升级改了类名或签名，拦截可能悄悄失效。",
   },
   {
     title: "三种接入写法",
@@ -24,22 +24,22 @@ export const features: Feature[] = [
   {
     title: "插件即产品底座",
     description:
-      "做 APM、IAST 或 RASP 只需写一个插件：方法、构造方法、字段、异常捕获、静态块和接口引入，加上追踪、指标、导出、拓扑、告警和污点分析，全部只依赖 weaver-girl-api。",
+      "做 APM、IAST 或 RASP 只需写一个插件：方法、构造方法、字段、异常捕获、静态块和接口引入，加上追踪、指标、导出、拓扑（TopologyGraph）、告警和污点分析，全部只依赖 weaver-girl-api。",
   },
   {
-    title: "零分配字节码织入",
+    title: "内联字节码织入",
     description:
-      "基于 ByteBuddy Advice 内联拦截，支持跳过原方法与改写返回值，热路径上不产生额外对象。内置插件匹配的是各框架自己的实现类（例如 H2 的 JdbcStatement），不是 JDK 自带的 java.sql 接口，所以在应用类加载器上完成织入。",
+      "基于 ByteBuddy Advice 内联拦截，支持跳过原方法与改写返回值。命中一次拦截的调用会分配一个 MethodInvocation（实测约 7 ns，比对象池更便宜），未命中的调用直接返回、不分配。插件按类名或接口匹配，例如 JDBC 匹配应用类加载器上各驱动自己的 Statement 实现，而不是 JDK 的 java.sql.Statement。",
   },
   {
     title: "动态挂载与热加载",
     description:
-      "agentmain 运行时挂载并重转换已加载类；YAML 变更无需重启即可生效，关闭或开启插件同样即时。",
+      "agentmain 运行时挂载并重转换已加载类；开 watch=true 后改 YAML 可重载拦截器定义、翻转观测开关，无需重启；plugins/ 目录里增删 jar 也会被监听并重新加载、织入。",
   },
   {
     title: "生产级自我保护",
     description:
-      "同一个拦截器反复出错，熔断器会在一段冷却期内跳过它，冷却后自动再试；自适应采样在高负载下自动降低采样率；插件类加载器隔离，安全策略与审计日志托底。",
+      "同一个拦截器反复出错，熔断器会在一段冷却期内跳过它，冷却后自动再试；自适应采样在高负载下自动降低采样率；插件类加载器隔离。另有 SecurityPolicy / SecurityAuditLog 这层可选的登记白名单与审计（由产品侧通过代码接入，没有现成的配置项）。",
   },
 ];
 
@@ -188,16 +188,16 @@ export interface RuntimeRow {
 export const runtimeCapabilities: RuntimeRow[] = [
   { key: "prometheus", name: "prometheus", description: "Prometheus 指标端点：事件计数、慢调用/错误、Agent 自身与 JVM 指标" },
   { key: "health", name: "health", description: "/health 与 /ready 探针，直接对接 Kubernetes liveness / readiness" },
-  { key: "otlp", name: "otlp", description: "OTLP/HTTP JSON 导出：span、日志与 resource attributes" },
-  { key: "span-export", name: "span-export", description: "拦截事件批量导出为 span，含父子关系与批处理" },
-  { key: "json-events", name: "json-events", description: "结构化 JSON 事件流，便于接入现有日志管道" },
-  { key: "jmx", name: "jmx", description: "JMX MBean：Agent 状态、插件与拦截器指标" },
+  { key: "otlp", name: "otlp", description: "拦截事件以 OTLP/HTTP JSON 日志记录发往收集器的 /v1/logs" },
+  { key: "span-export", name: "span-export", description: "已完成的 trace span 导出为 OTLP/HTTP JSON（或落日志），按批发送" },
+  { key: "json-events", name: "json-events", description: "每个拦截事件输出一行 JSON，便于接入现有日志管道" },
+  { key: "jmx", name: "jmx", description: "JMX MBean：Agent 状态、插件与拦截器计数（默认就开）" },
   { key: "diagnostics", name: "diagnostics", description: "自诊断：内存趋势、拦截热点、故障检测与 /stats" },
-  { key: "taint", name: "taint", description: "污点分析运行时：source / propagator / sink，IAST 的数据流底座" },
-  { key: "management-api", name: "management-api", description: "REST 管理接口：Agent 状态、插件、拓扑、告警与指标" },
+  { key: "taint", name: "taint", description: "污点分析运行时：source / propagator / sink，IAST 的数据流底座（taint=true 开启）" },
+  { key: "management-api", name: "management-api", description: "REST 管理接口：状态、插件、拓扑、告警、指标与审计记录" },
   { key: "annotation-scan", name: "annotation-scan", description: "启动时扫描 @WeaveClass，注解模式无需手动登记" },
   { key: "config-watch", name: "config-watch", description: "YAML 热加载：文件变更后不重启生效" },
-  { key: "dynamic-refresh", name: "dynamic-refresh", description: "运行期开关与配置刷新，支持快照与回滚" },
+  { key: "dynamic-refresh", name: "dynamic-refresh", description: "按固定间隔丢弃注册表快照并重转换已加载类，让运行期新登记/移除的拦截器生效" },
   { key: "alert-file", name: "alert-file", description: "告警引擎落盘通道，规则命中即写文件" },
   { key: "update-check", name: "update-check", description: "版本更新检查，只在显式配置时联网" },
 ];
@@ -217,16 +217,16 @@ export const scenarios: Scenario[] = [
     tag: "APM",
     title: "把调用链和指标接出来",
     description:
-      "Servlet、RPC、数据库、缓存、消息队列的拦截事件自动串成 span，W3C traceparent 跨进程透传，OTLP 或 Prometheus 任选。",
-    outcomes: ["跨服务 traceparent / baggage 透传", "服务拓扑与 p50/p95/p99 指标", "OTLP、Prometheus、JSON 事件多种出口"],
+      "拦截事件以统一格式送进你的事件总线，W3C traceparent / baggage 跨进程透传，Prometheus、OTLP 或 JSON 任选。trace span 目前由 servlet 插件在请求入口创建，其它插件喂的是同一个事件流，span 命名与后端约定由产品插件自己决定。",
+    outcomes: ["跨服务 traceparent / baggage 透传", "事件计数与 p50/p95/p99 等百分位指标", "OTLP、Prometheus、JSON 事件多种出口"],
   },
   {
     key: "iast",
     tag: "IAST",
     title: "在运行时跟踪污点数据流",
     description:
-      "taint 能力把 source、propagator、sink 串起来，配合方法/字段拦截，在不改代码的前提下发现注入类风险。",
-    outcomes: ["请求参数到 SQL / 命令执行的链路", "字段读写自动传播污点", "按规则命中告警，不阻断业务"],
+      "taint 能力把 source、propagator、sink 串起来，配合方法拦截，在不改代码的前提下发现注入类风险。仓库自带的 taint 演示可复现。",
+    outcomes: ["请求参数到 SQL / 命令执行的链路", "按规则命中告警，不阻断业务"],
   },
   {
     key: "rasp",
@@ -602,23 +602,24 @@ interceptors:
 
 export const programmaticExample = `@Override
 public void registerInterceptors(InterceptorRegistry registry) {
-    intercept("com.example.Service")
-        .method("process")
-        .before(inv -> log.debug("Before: {}", inv.getMethodName()))
-        .after(inv -> log.debug("After: {}", inv.getMethodName()))
-        .register(registry);
+    registry.register(
+        intercept("com.example.Service")
+            .method("process")
+            .before(inv -> log.debug("Before: {}", inv.getMethodName()))
+            .after(inv -> log.debug("After: {}", inv.getMethodName()))
+            .build());
 }`;
 
-export const annotationExample = `@WeaveClass(className = "com.example.Service")
+export const annotationExample = `@WeaveClass(target = "com.example.Service")
 public class MyInterceptor {
 
-    @Before(methodName = "process")
-    public static void beforeProcess(MethodInvocation invocation) {
+    @Before("process")
+    public void beforeProcess(MethodInvocation invocation) {
         // Service.process() 执行前
     }
 
-    @After(methodName = "process")
-    public static void afterProcess(MethodInvocation invocation) {
+    @After("process")
+    public void afterProcess(MethodInvocation invocation) {
         // Service.process() 执行后
     }
 }`;
@@ -877,7 +878,7 @@ export const guarantees: Guarantee[] = [
   {
     title: "失败开放",
     en: "FAIL-OPEN",
-    detail: "插件织入失败时保留程序原样，兄弟类继续处理，进程照常运行。",
+    detail: "agent 启动失败或某个插件初始化抛异常，只记录并跳过该插件，不拖垮 JVM；单个类织入失败时该类保持原样、其余类照常织入。",
   },
   {
     title: "类加载隔离",
@@ -887,7 +888,7 @@ export const guarantees: Guarantee[] = [
   {
     title: "热加载",
     en: "HOT RELOAD",
-    detail: "改配置、开关插件都不需要重启，连接和业务状态不丢。",
+    detail: "改配置、增删 plugins/ 里的 jar 都不需要重启，已加载的类会被重新织入；连接和业务状态不丢。",
   },
   {
     title: "自我保护",
@@ -914,12 +915,12 @@ export interface CoverageRow {
 
 /** Evidence of coverage, not the headline. Rendered as a spec table. */
 export const coverageRows: CoverageRow[] = [
-  { label: "现成能力插件", value: "126", note: "每个能力一个 jar，系统里没有的库不会加载" },
-  { label: "可选运行时模块", value: "14", note: "配置对应功能后才启用" },
+  { label: "现成能力插件", value: "126", note: "每个能力一个 jar，目标库不在场的保持 inactive" },
+  { label: "可选运行时模块", value: "14", note: "配了对应键才启用（jmx 默认开）" },
   { label: "可插入的位置", value: "6", note: "方法 / 构造方法 / 字段 / 异常 / 静态块 / 接口引入" },
   { label: "支持的系统", value: "Java 8–21", note: "同一份程序，向上兼容" },
   { label: "自动化测试", value: "3,819", note: "1.0.0 质量门禁全量通过，0 失败" },
-  { label: "每次判断的耗时", value: "≈1.2 ns", note: "基准值，跑在业务热路径上" },
+  { label: "每次判断的耗时", value: "≈1.2 ns", note: "类名或方法名完全相等时的一次匹配" },
 ];
 
 export interface FitRow {
@@ -989,9 +990,11 @@ export const bootLines: { key: string; value: string }[] = [
   { key: "contract", value: "weaver-girl-api" },
   { key: "weaving", value: "WeaverTransformer / ByteBuddy Advice" },
   { key: "export", value: "json-events · prometheus · otlp" },
-  // Verbatim from the shipped agent: 140 capability jars are discovered, and the ones whose
-  // target library is not on the classpath stay inactive instead of weaving nothing.
-  { key: "plugins", value: "140 jars discovered · 134 inactive (库不在场)" },
+  // The shipped plugins/ directory holds 140 jars: 126 instrumentation plugins plus 14 runtime
+  // capabilities. On a bare app almost every instrumentation plugin reports inactive because its
+  // target library is not on the classpath; the runtime capabilities switch on only when their key
+  // is set (jmx is the exception — it is on by default).
+  { key: "plugins", value: "140 jars in plugins/ · 126 插桩 + 14 运行时" },
   { key: "isolation", value: "child-first · fail-open" },
   { key: "product", value: "your APM / IAST / RASP plugin" },
 ];
@@ -1125,7 +1128,7 @@ export const overheadSteps: OverheadStep[] = [
     label: "关掉观测，只留拦截",
     value: "88",
     unit: "ns / 次",
-    note: "开关可写在 agent 参数、YAML、-Dweavergirl.<name>.enabled，运行期也能改",
+    note: "四个观测开关可写在 agent 参数、YAML、-Dweavergirl.<name>.enabled，运行期也能改",
   },
 ];
 
@@ -1137,7 +1140,7 @@ export interface FaqItem {
 export const faqs: FaqItem[] = [
   {
     q: "它会让现有系统变慢吗？",
-    a: "热路径上的判断是纳秒级的：精确匹配约 1.2 ns，熔断检查约 25 ns。真正花多少，取决于插件在回调里做什么。把 telemetry、returnSnapshot、mdc、pluginMetrics、circuitBreaker 全部关掉后，一次被匹配的调用从约 335 ns 降到约 88 ns，拦截本身一点没少。",
+    a: "热路径上的判断是纳秒级的：精确匹配约 1.2 ns，熔断检查约 25 ns。真正花多少，取决于插件在回调里做什么。把 telemetry、returnSnapshot、mdc、pluginMetrics 四个观测开关全部关掉后，一次被匹配的调用从约 335 ns 降到约 88 ns，拦截本身一点没少（circuitBreaker 是行为开关，不是性能开关，不在这个降幅里）。",
   },
   {
     q: "需要改业务代码吗？",
@@ -1145,7 +1148,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: "插件写错了会不会拖垮业务？",
-    a: "底座按失败开放处理：单个类织入失败，原方法照常运行；插件走 child-first 类加载隔离，同名依赖互不覆盖。同一个拦截器反复出错，熔断器会在一段冷却期内跳过它（打开状态），冷却后自动再试；系统压力上来，自适应采样自动调低采样率。被跳过的只是那一个拦截器，业务方法和其它插件不受影响。",
+    a: "底座按失败开放处理：agent 启动失败或某个插件初始化抛异常时只跳过它，JVM 照常运行；单个类织入失败时该类保持原样。插件走 child-first 类加载隔离，同名依赖互不覆盖。同一个拦截器反复出错，熔断器会在一段冷却期内跳过它（打开状态），冷却后自动再试；系统压力上来，自适应采样自动调低采样率。被跳过的只是那一个拦截器，业务方法和其它插件不受影响。",
   },
   {
     q: "升级 Java 或框架版本怎么办？",
@@ -1184,7 +1187,7 @@ export const prerequisites: Prerequisite[] = [
   },
   {
     key: "build",
-    label: "Maven 3.9+（从源码构建时）",
+    label: "Maven 3.6+（从源码构建时）",
     detail: "构建与质量门禁在 JDK 17 上跑；直接用发行包则不需要 Maven。",
   },
   {
@@ -1195,7 +1198,7 @@ export const prerequisites: Prerequisite[] = [
   {
     key: "config",
     label: "可选：一个 weaver.yml",
-    detail: "不写配置也能启动：plugins/ 里的内置插件全部加载、用各自默认值。只有要开指标端口、改阈值或关闭某个插件时才需要它。",
+    detail: "不写配置也能启动：plugins/ 里的插桩插件全部装入，目标库不在场的自动 inactive，其余用各自默认值（jmx 默认开）。只有要开指标端口、改阈值或关闭某个插件时才需要它。",
   },
 ];
 
@@ -1262,13 +1265,13 @@ export const troubleshoots: Troubleshoot[] = [
     key: "silent",
     symptom: "插件日志里出现织入失败",
     cause: "目标库版本与插件匹配的类名或签名不同，或与业务 classpath 上的同名库冲突。",
-    fix: "先看失败开放是否保住了原方法；再用 disabledPlugins 单独关掉该插件定位，类冲突交给 child-first 隔离。",
+    fix: "先看失败开放是否让该类保持原样；再用 disabledPlugins 单独关掉该插件定位，类冲突交给 child-first 隔离。",
   },
   {
     key: "slow",
     symptom: "开 agent 后吞吐下降",
     cause: "插件在回调里做了重活，或者遥测开关全部打开。",
-    fix: "按 README 关闭 telemetry / returnSnapshot / mdc / pluginMetrics / circuitBreaker，或调高采样阈值。",
+    fix: "按 README 关闭四个观测开关（telemetry / returnSnapshot / mdc / pluginMetrics），或调高采样阈值；circuitBreaker 是行为开关，关掉它不省热路径开销。",
   },
 ];
 
@@ -1289,21 +1292,21 @@ export const isolationLayers: IsolationLayer[] = [
     key: "bootstrap",
     label: "Bootstrap ClassLoader",
     owns: "java.* / javax.* / JDK 运行时",
-    detail: "JDK 自带的类。agent 通过注入 bootstrap 的桥接类，才能让内联的 Advice 回连注册表。",
+    detail: "JDK 自带的类。只有当插件直接织入 bootstrap 加载的类时，ByteBuddy 才会往这里注入一份桥接类副本；普通应用类不经过这条路径。",
     tone: "slate",
   },
   {
-    key: "agent",
-    label: "AgentClassLoader",
-    owns: "ByteBuddy · 插件 · 运行时能力",
-    detail: "child-first：自己的 ByteBuddy 与插件优先从自己加载，只有确实不存在的类才交给 parent。",
-    tone: "clay",
+    key: "system",
+    label: "System / App ClassLoader",
+    owns: "业务代码 · 框架 · 桥接类",
+    detail: "宿主应用与 -javaagent 装进来的 agent jar，以及父优先的桥接类（InterceptorHolder、api.* 等）。内联进业务方法里的 Advice 从这一份桥接类读注册表。",
+    tone: "olive",
   },
   {
-    key: "app",
-    label: "App ClassLoader",
-    owns: "业务代码 · 框架 · 业务依赖",
-    detail: "业务自己的世界。插件通过公开的 weaver-girl-api 与底座通信，不把实现类泄漏进来。",
-    tone: "olive",
+    key: "agent",
+    label: "AgentClassLoader · PluginClassLoader",
+    owns: "ByteBuddy · 插件 · 运行时能力",
+    detail: "agent 本体走 child-first 的 AgentClassLoader，只把 api 与桥接类交给 parent；每个插件 jar 再用各自的 PluginClassLoader 加载，同名依赖互不覆盖。",
+    tone: "clay",
   },
 ];

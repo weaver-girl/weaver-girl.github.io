@@ -20,7 +20,7 @@ const META: Record<string, RouteMeta> = {
   },
   "/plugins": {
     title: "126 块现成能力 · Weaver-Girl",
-    description: "数据库、缓存、消息队列、Web 框架、RPC 与通用能力，共 126 个插件，用到哪个才加载哪个。",
+    description: "数据库、缓存、消息队列、Web 框架、RPC 与通用能力，共 126 个插件，目标库不在场时保持 inactive。",
   },
   "/cases": {
     title: "验证 · Weaver-Girl",

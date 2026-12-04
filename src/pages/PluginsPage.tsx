@@ -58,14 +58,15 @@ export function PluginsPage() {
       <PageHero
         kicker="WHAT CAN PLUG IN"
         title="126 块现成能力"
-        lede="数据库、缓存、消息队列、HTTP 客户端、Web 框架——常见的 Java 组件都有现成插件。用到哪个才加载哪个；没用到的不占资源，也能按名字随时关掉。"
+        lede="数据库、缓存、消息队列、HTTP 客户端、Web 框架——常见的 Java 组件大多有现成插件。每个插件 jar 都会被扫描，但目标库不在 classpath 上时就保持 inactive，不再织入；运行时能力则配了对应键才启用。"
       />
 
       <div className="page-body">
       <Reveal className="prose" variant="fade">
         126 个插件并不是平均分布：Web 框架最多，其次是数据库和 HTTP/RPC 客户端。
-        它们也不会全部启动——每个插件先检查自己的目标库在不在 classpath 上，不在就保持 inactive，
-        既不织入也不占开销。先看这张版图，再决定从哪一类查起。
+        每个插件先检查自己的目标库在不在 classpath 上，不在就保持 inactive，
+        不织入、也不注册拦截器。需要注意：只有 servlet 和 springmvc 有端到端 CI 断言，其余是 best-effort，
+        框架升级改了类名或签名时拦截可能悄悄失效。先看这张版图，再决定从哪一类查起。
       </Reveal>
       <CategoryMap />
 
@@ -128,7 +129,7 @@ export function PluginsPage() {
         14 个可选运行时能力
       </Reveal>
       <Reveal className="prose" variant="fade">
-        这些 jar 属于 agent 自己，不算业务插件。配了对应的键才会启用；发行包里用不上的，直接删掉就行。
+        这些 jar 属于 agent 自己，不算业务插件。配了对应的键才会启用（jmx 是例外，默认就开）；发行包里用不上的，直接从 plugins/ 删掉即可，删掉的能力不再加载。
       </Reveal>
       <div className="runtime-grid">
         {runtimeCapabilities.map((capability, index) => (

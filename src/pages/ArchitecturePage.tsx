@@ -16,7 +16,7 @@ const FLOW = [
   { name: "Advice", text: "内联进目标方法" },
 ];
 
-const BRIDGES = ["注入桥接类，Advice 才能回连注册表", "只有 public API 跨过这条边界"];
+const BRIDGES = ["织入 bootstrap 类时才用到这份副本，普通应用类不经过", "内联 Advice 与底座读写同一份 system 桥接类，注册表才对得上"];
 
 export function ArchitecturePage() {
   return (

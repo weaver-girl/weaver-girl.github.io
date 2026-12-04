@@ -67,7 +67,7 @@ const MODE_TABS = [
     label: "注解",
     file: "MyInterceptor.java",
     code: annotationExample,
-    note: "用声明式注解描述拦截点，方法必须是 static。",
+    note: "用声明式注解描述拦截点。advice 方法可以是实例方法，也可以写成 static。",
   },
 ];
 
