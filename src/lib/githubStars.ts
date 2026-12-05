@@ -1,9 +1,13 @@
 /**
  * The repository's star count: read live from GitHub's public API, cached in
- * IndexedDB, and served from the cache whenever the API is unreachable,
- * rate-limited or blocked. Nothing here may break the page: every storage and
- * network failure resolves to "no answer" and the badge keeps whatever it was
- * already showing.
+ * IndexedDB for an hour, and served from that cache whenever the API is
+ * unreachable, rate-limited or blocked. Nothing here may break the page: every
+ * storage and network failure resolves to "no answer" and the badge keeps
+ * whatever it was already showing.
+ *
+ * Within the hour the cached number is the answer; past it the API is asked
+ * again. If the request fails the old number stays on screen instead of
+ * disappearing — a stale star count still tells the visitor the project exists.
  *
  * The cache carries the API's ETag, so the next visit is a conditional request.
  * GitHub does not count a 304 against the anonymous 60/hour quota, which is the
@@ -12,8 +16,8 @@
 
 export const STARS_API = "https://api.github.com/repos/weaver-girl/weaver-girl";
 
-/** A cached number younger than this is used without asking the network at all. */
-export const STAR_CACHE_TTL = 30 * 60 * 1000;
+/** A cached number younger than this is shown as-is; older entries trigger a refresh. */
+export const STAR_CACHE_TTL = 60 * 60 * 1000;
 
 const DB_NAME = "weaver-girl-site";
 const DB_VERSION = 1;
@@ -174,6 +178,7 @@ async function fetchStars(etag?: string, signal?: AbortSignal): Promise<FetchOut
 export async function resolveStars(): Promise<StarResult | null> {
   const cached = await readStarSnapshot();
 
+  // Within the hour the snapshot is the answer: no request, no quota spent.
   if (cached && Date.now() - cached.savedAt < STAR_CACHE_TTL) {
     return { count: cached.count, savedAt: cached.savedAt, fresh: false };
   }
@@ -194,12 +199,15 @@ export async function resolveStars(): Promise<StarResult | null> {
   }
 
   if (outcome.kind === "not-modified" && cached) {
+    // The number did not move, but GitHub did answer: stretch the cache another hour.
     const savedAt = Date.now();
     void writeStarSnapshot({ count: cached.count, savedAt, etag: outcome.etag ?? cached.etag });
     return { count: cached.count, savedAt, fresh: true };
   }
 
-  // Rate-limited, offline, blocked: note it, and answer from the cache if any.
+  // Rate-limited, offline, blocked: note it, and answer from the old cache if any.
+  // The stored snapshot keeps its original savedAt, so the next unblocked visit
+  // retries instead of waiting out another hour.
   void writeRecord(BACKOFF_KEY, { at: Date.now() });
   return cached ? { count: cached.count, savedAt: cached.savedAt, fresh: false } : null;
 }

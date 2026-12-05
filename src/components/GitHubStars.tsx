@@ -1,22 +1,32 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { REPO_URL } from "../data/content";
-import { readStarSnapshot, resolveStars, formatStarCount, type StarSnapshot } from "../lib/githubStars";
+import { readStarSnapshot, resolveStars, formatStarCount } from "../lib/githubStars";
 
 /** One resolution per page load, shared by any component that asks. */
-let inFlight: Promise<StarSnapshot | null> | null = null;
+let inFlight: Promise<{ count: number; savedAt: number; fresh: boolean } | null> | null = null;
 
 function loadStars() {
   if (!inFlight) {
     inFlight = resolveStars().then((result) =>
-      result ? { count: result.count, savedAt: result.savedAt } : null,
+      result ? { count: result.count, savedAt: result.savedAt, fresh: result.fresh } : null,
     );
   }
   return inFlight;
 }
 
+/** "5 分钟前" / "2 小时前" for the tooltip on a cached number. */
+function ageLabel(savedAt: number): string {
+  const minutes = Math.round((Date.now() - savedAt) / 60000);
+  if (minutes < 1) return "刚刚";
+  if (minutes < 60) return `${minutes} 分钟前`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} 小时前`;
+  return `${Math.round(hours / 24)} 天前`;
+}
+
 /**
  * The GitHub link plus the repository's live star count. The number comes from
- * the API, is cached in IndexedDB for half an hour, and falls back to that cache
+ * the API, is cached in IndexedDB for one hour, and falls back to that cache
  * when the request fails — a visitor behind a blocked network or on a
  * rate-limited IP still sees the last number the site managed to read.
  *
@@ -24,7 +34,7 @@ function loadStars() {
  * reflows when the fetch lands; before the first answer it shows only the star.
  */
 export function GitHubStars() {
-  const [count, setCount] = useState<number | null>(null);
+  const [snapshot, setSnapshot] = useState<{ count: number; savedAt: number } | null>(null);
   const [fresh, setFresh] = useState(false);
 
   useEffect(() => {
@@ -32,13 +42,15 @@ export function GitHubStars() {
 
     // Whatever the last visit stored shows up first, without waiting on the API.
     void readStarSnapshot().then((cached) => {
-      if (!cancelled && cached) setCount(cached.count);
+      if (!cancelled && cached) setSnapshot({ count: cached.count, savedAt: cached.savedAt });
     });
 
     void loadStars().then((result) => {
       if (cancelled || !result) return;
-      setCount(result.count);
-      setFresh(true);
+      setSnapshot({ count: result.count, savedAt: result.savedAt });
+      // The pop is earned only by a number the API just answered, not by one
+      // that was already cached from the last visit (e.g. a mobile reload).
+      if (result.fresh) setFresh(true);
     });
 
     return () => {
@@ -46,7 +58,13 @@ export function GitHubStars() {
     };
   }, []);
 
-  const label = count === null ? "在 GitHub 上查看" : `GitHub · ${count} 个 Star（点进去点个星）`;
+  const count = snapshot?.count ?? null;
+  const label =
+    count === null
+      ? "在 GitHub 上查看"
+      : fresh
+        ? `GitHub · ${count} 个 Star，实时数据（点进去点个星）`
+        : `GitHub · ${count} 个 Star，缓存于 ${ageLabel(snapshot?.savedAt ?? Date.now())}`;
 
   return (
     <a
