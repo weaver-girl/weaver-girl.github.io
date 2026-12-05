@@ -19,7 +19,7 @@ import { SafetyNet } from "../components/SafetyNet";
 import { TwoRunHarness } from "../components/TwoRunHarness";
 import { WeaveMap } from "../components/WeaveMap";
 import {
-  PLUGIN_TEMPLATE_URL,
+  PLUGIN_TEMPLATE_SITE_URL,
   REPO_URL,
   benchmarkCaveat,
   benchmarkEnv,
@@ -301,7 +301,7 @@ export function HomePage() {
             </div>
             <a
               className="link-arrow"
-              href={PLUGIN_TEMPLATE_URL}
+              href={PLUGIN_TEMPLATE_SITE_URL}
               target="_blank"
               rel="noreferrer"
             >

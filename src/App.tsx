@@ -4,7 +4,7 @@ import { GitHubStars } from "./components/GitHubStars";
 import { MotionField, ScrollThread } from "./components/Motion";
 import { SectionRail } from "./components/SectionRail";
 import { RouteMeta } from "./components/RouteMeta";
-import { PLUGIN_TEMPLATE_URL, REPO_URL } from "./data/content";
+import { PLUGIN_TEMPLATE_SITE_URL, PLUGIN_TEMPLATE_URL, REPO_URL } from "./data/content";
 import { HomePage } from "./pages/HomePage";
 
 // The home page is the landing target; the other five routes are split out so a
@@ -192,8 +192,13 @@ export default function App() {
                 <Link to="/docs">文档与契约</Link>
               </li>
               <li>
+                <a href={PLUGIN_TEMPLATE_SITE_URL} target="_blank" rel="noreferrer">
+                  插件开发指南
+                </a>
+              </li>
+              <li>
                 <a href={PLUGIN_TEMPLATE_URL} target="_blank" rel="noreferrer">
-                  插件模板
+                  插件模板仓库
                 </a>
               </li>
               <li>

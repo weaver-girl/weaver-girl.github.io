@@ -3,6 +3,9 @@
 export const REPO_URL = "https://github.com/weaver-girl/weaver-girl";
 /** The starter repository lives on its own, not under a path in the main repo. */
 export const PLUGIN_TEMPLATE_URL = "https://github.com/weaver-girl/weaver-girl-plugin-template";
+// The template ships its own development sub-site; the repo link above is for
+// the source, this one is for the reader who wants the plugin contract explained.
+export const PLUGIN_TEMPLATE_SITE_URL = "https://weaver-girl.github.io/weaver-girl-plugin-template/";
 export const SITE_URL = "https://weaver-girl.github.io/";
 
 export interface Feature {
