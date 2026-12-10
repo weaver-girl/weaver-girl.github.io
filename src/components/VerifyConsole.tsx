@@ -1,4 +1,5 @@
 import { verifyChecks } from "../data/content";
+import { BRAND_CN } from "../data/brand";
 
 /**
  * Four checks in one terminal surface instead of four cards: command, expected
@@ -14,7 +15,7 @@ export function VerifyConsole() {
           <i />
           <i />
         </span>
-        <span>weaver-girl · verify</span>
+        <span>{BRAND_CN} · verify</span>
         <span className="verify-console-count">4 endpoints</span>
       </div>
       <ol className="verify-console-list">

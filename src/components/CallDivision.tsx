@@ -5,7 +5,7 @@ const ROWS = [
     who: "底座",
     verb: "提供机制",
     text: "看到参数、返回值与异常；负责拦截植入、上下文、上报与加载。",
-    mark: "weaver-girl",
+    mark: "织女",
   },
   {
     n: "02",

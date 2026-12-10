@@ -18,6 +18,7 @@ import { Reveal } from "../components/Reveal";
 import { SafetyNet } from "../components/SafetyNet";
 import { TwoRunHarness } from "../components/TwoRunHarness";
 import { WeaveMap } from "../components/WeaveMap";
+import { BRAND_CN } from "../data/brand";
 import {
   PLUGIN_TEMPLATE_SITE_URL,
   REPO_URL,
@@ -81,7 +82,7 @@ export function HomePage() {
             <p className="hero-line">不用改代码，就能给系统加能力。</p>
             <p className="lede">
               系统还在跑，却已经改不动了：想给敏感数据打码、记录操作、挡住攻击，都要改业务代码、
-              排期、回归、重新发布。weaver-girl 把这些能力做成插件——放一个 jar 进去，下一次加载就生效，
+              排期、回归、重新发布。{BRAND_CN} 把这些能力做成插件——放一个 jar 进去，下一次加载就生效，
               业务代码一行不动。
             </p>
             <div className="cta-row">

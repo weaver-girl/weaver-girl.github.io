@@ -4,6 +4,7 @@ import { GitHubStars } from "./components/GitHubStars";
 import { MotionField, ScrollThread } from "./components/Motion";
 import { SectionRail } from "./components/SectionRail";
 import { RouteMeta } from "./components/RouteMeta";
+import { BRAND, BRAND_CN, BRAND_EN } from "./data/brand";
 import { PLUGIN_TEMPLATE_SITE_URL, PLUGIN_TEMPLATE_URL, REPO_URL } from "./data/content";
 import { HomePage } from "./pages/HomePage";
 
@@ -110,10 +111,13 @@ export default function App() {
         >
           跳到正文
         </a>
-        <Link to="/" className="brand" onClick={() => setOpen(false)}>
+        <Link to="/" className="brand" onClick={() => setOpen(false)} aria-label={BRAND}>
           {/* Same mark as favicon.svg, so the tab and the header read as one brand. */}
           <BrandMark size={20} />
-          <span>weaver-girl</span>
+          <span className="brand-name">
+            {BRAND_CN}
+            <span className="brand-en">{BRAND_EN}</span>
+          </span>
         </Link>
         <nav className={open ? "nav-links open" : "nav-links"}>
           {NAV.map((item) => (
@@ -162,7 +166,10 @@ export default function App() {
           <div>
             <Link to="/" className="footer-brand">
               <BrandMark size={22} />
-              <span>weaver-girl</span>
+              <span className="brand-name">
+                {BRAND_CN}
+                <span className="brand-en">{BRAND_EN}</span>
+              </span>
             </Link>
             <p className="footer-about">
               JVM 切面底座：把监控、安全、审计这类能力做成插件，放进目录就生效，业务代码一行不改。
@@ -228,7 +235,7 @@ export default function App() {
           </div>
         </div>
         <div className="footer-meta-row">
-          <span>weaver-girl / hook base</span>
+          <span>{BRAND_CN} / hook base</span>
           <span>MIT · Java 8–21</span>
           <span>1.0.0 · 2026-11-24</span>
           <span>文档与代码同一个版本</span>

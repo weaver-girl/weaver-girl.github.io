@@ -1,3 +1,4 @@
+import { BRAND_CN } from "../data/brand";
 import { afterBase, beforeBase } from "../data/content";
 
 const WITHOUT = ["改业务代码", "排期", "回归", "重新发布"];
@@ -45,7 +46,7 @@ export function DeliveryTracks() {
         <header className="route-lane-head">
           <span className="route-lane-mark" aria-hidden="true" />
           <div>
-            <b>有 weaver-girl</b>
+            <b>有 {BRAND_CN}</b>
             <small>接入一次，之后只加 jar</small>
           </div>
           <span className="route-tag route-tag-accent">一次接入</span>

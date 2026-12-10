@@ -272,6 +272,24 @@ main:focus {
   color: var(--accent-mark);
 }
 
+/* 织女（Weaver Girl）: the Chinese name carries the size, the English rides along
+   smaller and quieter so the header does not turn into a two-name stack. */
+.brand-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.brand-en {
+  font-family: var(--sans);
+  font-size: 0.66em;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  /* inherit: the header sits on paper, the footer on the dark band. */
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
 .brand:hover {
   color: var(--ink);
 }
